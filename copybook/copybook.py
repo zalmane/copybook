@@ -5,23 +5,37 @@ def parse_file(
     filename:str,
     normalize_occurs=True,
     normalize_duplicate_field_names=True,
-    calculate_positions=True
+    calculate_positions=True,
+    *,
+    fixed_format=False
 ) -> FieldGroup:
-    result:FieldGroup = stmt.parseFile(filename,parseAll=True)
-    # rearrange in a tree structure
-    return _post_process(
-        result,
+    if hasattr(filename, "read"):
+        contents = filename.read()
+    else:
+        with open(filename, encoding="utf-8") as source:
+            contents = source.read()
+    return parse_string(
+        contents,
         normalize_occurs=normalize_occurs,
         normalize_duplicate_field_names=normalize_duplicate_field_names,
-        calculate_positions=calculate_positions
+        calculate_positions=calculate_positions,
+        fixed_format=fixed_format,
     )
 
 def parse_string(
     contents:str,
     normalize_occurs=True,
     normalize_duplicate_field_names=True,
-    calculate_positions=True
+    calculate_positions=True,
+    *,
+    fixed_format=False
 ) -> FieldGroup:
+    if fixed_format:
+        # Keep physical line and column numbers for parser error messages.
+        contents = "\n".join(
+            "" if line[6:7] == "*" else " " * 7 + line[7:72]
+            for line in contents.splitlines()
+        )
     result:FieldGroup = stmt.parseString(contents,parseAll=True)
     # rearrange in a tree structure
     return _post_process(

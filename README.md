@@ -41,6 +41,20 @@ text = """
 root = copybook.parse_string(text)
 ```
 
+### Fixed-format copybook source
+
+For a copybook with COBOL sequence numbers, pass `fixed_format=True` to
+either `parse_file` or `parse_string`, for example:
+
+```python
+root = copybook.parse_file("numbered.cpy", fixed_format=True)
+```
+
+This reads source columns 8–72, ignores the sequence and identification
+areas, and skips lines with `*` in column 7. Clauses may span lines; this
+does not join words or quoted literals split across lines. Leave the option
+off for unnumbered input that may extend past column 72.
+
 ## Using Copybook module to parse a fixed width line
 
 The `FieldGroup` object provides a `flatten` method that return a flat list of `Field` objects.
